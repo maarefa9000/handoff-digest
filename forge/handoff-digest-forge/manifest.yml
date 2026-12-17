@@ -7,6 +7,12 @@ modules:
       title: Handoff Digest
       icon: static/app/icon.png
       label: Handoff note
+  jira:issueAction:
+    - key: handoff-digest-issue-action
+      resource: main
+      resolver:
+        function: resolver
+      title: Handoff Digest
   action:
     - key: handoff-generate
       name: Build handoff note

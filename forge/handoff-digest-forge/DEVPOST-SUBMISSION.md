@@ -9,7 +9,7 @@ Handoff Digest turns a Jira issue into a documented handoff note, and shows what
 ## What it does
 Work changes hands constantly: someone goes on leave, a sprint rolls over, an issue is reassigned. The next person opens the issue and has to reconstruct the state by reading comments. Handoff Digest builds that state for them.
 
-On the issue panel it produces a handoff note from the issue's own fields:
+From the issue panel, or from the **Handoff Digest** entry in the issue's apps menu, it produces a handoff note from the issue's own fields:
 
 - where the issue stands, and how long since it last moved
 - what is still open: unfinished subtasks, blocking links, missing fields
@@ -20,7 +20,7 @@ Every line comes from a field. A field the issue does not carry is reported as "
 The panel also adds a second, harder-won piece of context: **what else the assignee is carrying**. Using the Teamwork Graph curated queries (`atlassianUserWorkItems` for the last 30 days, plus goals and projects connected to the person), it tells the reader how many other assigned work items the assignee has in flight and which goals the graph links them to. That is the context that decides whether a handoff is realistic.
 
 ## How it meets the technology requirement
-- A **Forge app** with a Jira issue panel (Custom UI), a resolver function, and a second function that serves both a **Rovo agent action** and a **MCP tool**.
+- A **Forge app** with a Jira issue panel and a Jira issue action (Custom UI), a resolver function, and a second function that serves both a **Rovo agent action** and an **MCP tool**.
 - **Teamwork Graph API** through `requestTeamworkGraph` with curated queries and per-object scopes (`read:graph:user:atlassian`, `read:graph:issue:jira`).
 - **Rovo agent**: `rovo:agent` module ("Handoff Digest") whose prompt requires it to call the app's `handoff-generate` action and to report the computed note without inventing fields.
 - **MCP**: `rovo:mcp` module exposing the same action as a tool, so the handoff can be requested from Rovo Studio agents or any MCP-compatible client.
