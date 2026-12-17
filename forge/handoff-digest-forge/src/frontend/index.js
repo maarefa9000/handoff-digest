@@ -13,7 +13,7 @@ const LANGS = [
   { code: 'ur', label: 'اردو' },
 ];
 
-const state = { lang: 'en', note: null, facts: null, error: null, generatedAt: null, busy: true };
+const state = { lang: 'en', note: null, facts: null, error: null, generatedAt: null, busy: true, context: null };
 
 function el(tag, attrs, children) {
   const node = document.createElement(tag);
@@ -189,6 +189,24 @@ function render() {
 
   root.appendChild(section(t(lang, 'next'), el('p', { class: 'hd-line hd-next', text: nextLine(note, lang) })));
 
+  if (state.context && state.context.available) {
+    const ctxItems = [];
+    if (state.context.workItemCount !== null && state.context.workItemCount !== undefined) {
+      ctxItems.push('Also carrying: ' + state.context.workItemCount + ' other assigned work item(s) updated in the last 30 days');
+    }
+    (state.context.workItems || []).forEach((w) => { if (w.title) ctxItems.push(w.title); });
+    if (state.context.goalCount !== null && state.context.goalCount !== undefined) {
+      ctxItems.push('Goals and projects connected to this person: ' + state.context.goalCount);
+    }
+    if (ctxItems.length) {
+      const ctxList = el('ul', { class: 'hd-list hd-context' });
+      ctxItems.forEach((i) => ctxList.appendChild(el('li', { text: i })));
+      root.appendChild(section('Context from Teamwork Graph', ctxList));
+    }
+  } else if (state.context && state.context.reason) {
+    root.appendChild(section('Context from Teamwork Graph', el('p', { class: 'hd-line hd-context-note', text: state.context.reason })));
+  }
+
   if (note.missing.length) {
     const fields = note.missing.map((f) => t(lang, 'fields.' + f)).join(', ');
     root.appendChild(section(t(lang, 'missing'), el('p', { class: 'hd-line hd-missing', text: t(lang, 'missingLine', { fields }) })));
@@ -226,6 +244,8 @@ async function load() {
       state.note = buildNote(res.facts);
       state.generatedAt = res.generatedAt;
       state.error = null;
+      state.context = null;
+      try { state.context = await invoke('getContext'); } catch (e) { state.context = null; }
     }
   } catch (e) {
     state.error = (e && e.message) || String(e);

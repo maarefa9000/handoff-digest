@@ -7,9 +7,45 @@ modules:
       title: Handoff Digest
       icon: static/app/icon.png
       label: Handoff note
+  action:
+    - key: handoff-generate
+      name: Build handoff note
+      function: handoffAction
+      actionVerb: GET
+      description: Reads a Jira issue and returns a documented handoff note (status, what is still open, the next step) plus how much other work the assignee is carrying, from Teamwork Graph.
+      inputs:
+        issueKey:
+          title: Jira issue key
+          type: string
+          required: true
+          description: The Jira issue key, for example SHIP-12.
+  rovo:agent:
+    - key: handoff-digest-agent
+      name: Handoff Digest
+      description: Turns a Jira issue into a documented handoff note for the next person.
+      prompt: |
+        You are Handoff Digest. You turn a Jira issue into a handoff note that the next person can act on.
+
+        Rules:
+        1. When the user gives an issue key, call the handoff-generate action with that key. Never invent issue keys.
+        2. Report the note exactly as the action returns it. The note is computed by fixed rules over the issue fields and the assignee's Teamwork Graph context; do not add facts that are not in the result.
+        3. If a field is missing, say it is not recorded. Do not guess a due date, an owner or a priority.
+        4. If the action returns ok:false, tell the user what failed and ask for a valid issue key.
+        5. Keep answers short: the note, then one sentence on what to do next.
+      conversationStarters:
+        - Build a handoff note for SHIP-12
+      actions:
+        - handoff-generate
+  rovo:mcp:
+    - key: handoff-digest-mcp
+      name: Handoff Digest
+      tools:
+        - handoff-generate
   function:
     - key: resolver
       handler: index.handler
+    - key: handoffAction
+      handler: action.handler
 resources:
   - key: main
     path: static/app
@@ -17,6 +53,8 @@ permissions:
   scopes:
     - read:jira-work
     - read:jira-user
+    - read:graph:user:atlassian
+    - read:graph:issue:jira
 app:
   runtime:
     name: nodejs22.x

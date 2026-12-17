@@ -1,65 +1,42 @@
-# Codegeist 2026 submission copy (draft, English)
+# Handoff Digest for Jira — submission text (v3, Codegeist 2026)
 
-## Project name
-Handoff Digest for Jira
+**Category:** Apps for Software Teams
+**Bonus prizes targeted:** Best Agents (Rovo/Assignable agents), Best app with Atlassian MCP, Best apps with Teamwork Graph integration, Best Marketplace published app
 
-## Elevator line (tagline)
-Turn any Jira issue into a documented handoff note inside the issue view, in six languages.
-
-## Category
-Apps for Software Teams
-
-## Bonus prizes
-None claimed. (No rovo:agent, no rovo:mcp, no Teamwork Graph module, not on Marketplace.)
-
-## Inspiration
-Work changes hands constantly: someone goes on leave, a sprint ends, an on-call engineer
-picks up a stalled ticket. Jira holds the facts, but the next person still has to read the
-description, the comments, the subtasks and the links to work out where the issue stands and
-what to do first. Handoff Digest writes that note for them, inside the issue view.
+## Short description (Devpost tagline)
+Handoff Digest turns a Jira issue into a documented handoff note, and shows what else the assignee is carrying, straight from the Teamwork Graph.
 
 ## What it does
-Handoff Digest adds an issue panel to Jira. It reads the issue through the Jira REST API and
-produces a handoff note with four fixed sections:
+Work changes hands constantly: someone goes on leave, a sprint rolls over, an issue is reassigned. The next person opens the issue and has to reconstruct the state by reading comments. Handoff Digest builds that state for them.
 
-- Where it stands: status and status category, plus how long since the last update.
-- Who owns it: the assignee, or "not recorded" when the issue has none.
-- What is still open: open subtasks, blocking links, due date and overdue days, comment count
-  and the last commenter.
-- First next step: one rule-selected action, in priority order. No assignee means assign an
-  owner. An overdue date means deal with the date. A blocker means clear the blocker. Open
-  subtasks mean start with the first one. A missing description means write it. A review-type
-  status means answer the review. Otherwise continue from the last update.
+On the issue panel it produces a handoff note from the issue's own fields:
 
-Anything the issue does not carry is listed as not recorded. The note never guesses.
+- where the issue stands, and how long since it last moved
+- what is still open: unfinished subtasks, blocking links, missing fields
+- the single next step, chosen by explicit rules (no owner, overdue, blocked, unfinished subtask, missing description, waiting on review, or continue)
 
-The note and the panel switch together between English, Arabic, French, Spanish, Turkish and
-Urdu, with Arabic and Urdu laid out right to left. The note can be copied or downloaded as
-Markdown for a comment, a Slack message or a ticket handover.
+Every line comes from a field. A field the issue does not carry is reported as "not recorded" rather than guessed. The note can be copied or downloaded as Markdown, in English, Arabic, French, Spanish, Turkish or Urdu (Arabic and Urdu render right-to-left).
 
-## How it is built (technology requirement)
-- Atlassian Forge app, deployed to the production environment.
-- One Forge module: `jira:issuePanel`, rendered with Custom UI (a bundled ES module) and served
-  by a Forge resolver function on the nodejs22 runtime.
-- The resolver calls the Jira Cloud REST API (`/rest/api/3/issue/{key}`) as the app to read
-  summary, status, assignee, reporter, description (ADF), labels, due date, priority, issue
-  links, subtasks, parent, components, fix versions, story points and comments.
-- Scopes requested: `read:jira-work`, `read:jira-user`. The app only reads.
-- No model writes the note. The rules are deterministic and covered by unit tests, so the same
-  issue always produces the same note.
+The panel also adds a second, harder-won piece of context: **what else the assignee is carrying**. Using the Teamwork Graph curated queries (`atlassianUserWorkItems` for the last 30 days, plus goals and projects connected to the person), it tells the reader how many other assigned work items the assignee has in flight and which goals the graph links them to. That is the context that decides whether a handoff is realistic.
 
-## What is not in it
-No write access, no data storage, no external service, no third-party SDK, no LLM call at
-runtime. Nothing leaves the Jira site.
+## How it meets the technology requirement
+- A **Forge app** with a Jira issue panel (Custom UI), a resolver function, and a second function that serves both a **Rovo agent action** and a **MCP tool**.
+- **Teamwork Graph API** through `requestTeamworkGraph` with curated queries and per-object scopes (`read:graph:user:atlassian`, `read:graph:issue:jira`).
+- **Rovo agent**: `rovo:agent` module ("Handoff Digest") whose prompt requires it to call the app's `handoff-generate` action and to report the computed note without inventing fields.
+- **MCP**: `rovo:mcp` module exposing the same action as a tool, so the handoff can be requested from Rovo Studio agents or any MCP-compatible client.
+- Jira REST through `api.asUser()` / `api.asApp()` with the minimum scopes.
 
-## Try it
-Installation link (for judges): see the submission form field.
-Test steps: install the app on a Jira Cloud site, open any issue, and the Handoff Digest panel
-appears in the issue view. Change the issue's assignee, due date or blockers and press Refresh
-in the panel to see the note change.
+The deterministic engine is shared by all three surfaces: the panel, the agent and the MCP tool compute from the same `buildNote()` function, so they cannot disagree.
 
-## Repo
-https://github.com/maarefa-show/handoff-digest (Forge app in `forge/handoff-digest-forge`)
+## Why it matters
+Handoffs fail quietly. A missing owner, an unrecorded due date, a blocker nobody noticed, or an assignee with eleven other things in flight are all visible in the data and invisible in the conversation. Handoff Digest makes them visible at the moment work changes hands, without asking anyone to write a status update.
 
-## Video
-Under 5 minutes, public on YouTube.
+## Built with
+Forge (Node.js runtime), Custom UI, `@forge/api`, `@forge/bridge`, `@forge/resolver`, Teamwork Graph curated queries, Rovo agent and MCP modules. No external service, no data leaves Atlassian.
+
+## AI disclosure
+The app itself calls no language model. The handoff note is produced by fixed rules over Jira fields and Teamwork Graph data, and the Rovo agent only narrates the result of that computation. The app's code, tests, this text and the demo video's narration were produced with AI assistance (Claude, OpenAI Codex and ChatGPT) and reviewed by the developer.
+
+## Links
+- Repository: https://github.com/maarefa-show/handoff-digest
+- Install link: in the project's Links section
