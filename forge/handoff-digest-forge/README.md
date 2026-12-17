@@ -26,6 +26,22 @@ forge deploy -e production
 forge install --upgrade -e production --site <your-site> --product Jira
 ```
 
+
+### Modules in this app (v3)
+
+| Module | What it does |
+|---|---|
+| `jira:issuePanel` | The Handoff Digest panel on an issue. |
+| `action` (`handoff-generate`) | Builds the note for an issue key; used by the Rovo agent and the MCP tool. |
+| `rovo:agent` | "Handoff Digest" agent: ask it for a handoff note for an issue key. |
+| `rovo:mcp` | Exposes the same action as an MCP tool. |
+
+The panel, the agent and the MCP tool all call the same deterministic engine (`src/handoff.js`), so they cannot disagree.
+
+### Teamwork Graph context
+
+`src/twg.js` runs two curated queries for the assignee (`atlassianUserWorkItems` for the last 30 days and `atlassianUserGoalsAndProjects`) through `requestTeamworkGraph`. Scopes: `read:graph:user:atlassian`, `read:graph:issue:jira`. Missing scopes do not raise an error: the graph simply returns nothing, and the panel says so instead of showing an empty section.
+
 ### Seeing the panel (important)
 
 Jira does not place an issue panel on an issue by itself. After installing the app:
