@@ -2,14 +2,20 @@
 
 A Forge app for Codegeist 2026 (Apps for Software Teams). It adds an issue panel to the Jira
 issue view that turns the issue into a documented handoff note: where it stands, who owns it,
-what is still open, and the first next step. No model writes the note; the rules are
-deterministic and unit tested.
+what is still open, and the first next step. The same engine is also exposed as an issue action,
+a Rovo agent and an MCP tool. No model writes the note; the rules are deterministic and unit
+tested.
+
+Demo video: https://youtu.be/DN_hIH0Efuw
 
 ## What is in here
 
-- `manifest.yml`: one `jira:issuePanel` module, scopes `read:jira-work` and `read:jira-user`.
-- `src/index.js`: the resolver. Reads the issue through the Jira REST API as the app.
+- `manifest.yml`: five modules (`jira:issuePanel`, `jira:issueAction`, `action`, `rovo:agent`, `rovo:mcp`); scopes `read:jira-work`, `read:jira-user`, `read:graph:user:atlassian`, `read:graph:issue:jira`.
+- `src/index.js`: the panel resolver. Reads the issue through the Jira REST API as the app.
+- `src/action.js`: the `handoff-generate` action, shared by the Rovo agent and the MCP tool.
 - `src/handoff.js`: `normalizeIssue` and `buildNote`, the deterministic rules.
+- `src/render-en.js`: turns the note into the English text the action returns.
+- `src/twg.js`: the Teamwork Graph context (curated queries, `requestTeamworkGraph`).
 - `src/frontend/`: the Custom UI panel (six languages, Arabic and Urdu right to left).
 - `static/app/`: the built panel (`npm run build` regenerates `main.js`).
 - `test/run.js`: 9 checks (`npm test`).

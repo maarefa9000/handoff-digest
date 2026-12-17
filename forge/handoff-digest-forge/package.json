@@ -8,7 +8,7 @@
     "test": "node test/run.js"
   },
   "dependencies": {
-    "@forge/api": "^4.0.0",
+    "@forge/api": "^8.6.1",
     "@forge/bridge": "^4.0.0",
     "@forge/resolver": "^1.6.0"
   },

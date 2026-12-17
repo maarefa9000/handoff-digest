@@ -203,8 +203,11 @@ function render() {
       ctxItems.forEach((i) => ctxList.appendChild(el('li', { text: i })));
       root.appendChild(section('Context from Teamwork Graph', ctxList));
     }
-  } else if (state.context && state.context.reason) {
-    root.appendChild(section('Context from Teamwork Graph', el('p', { class: 'hd-line hd-context-note', text: state.context.reason })));
+  } else if (state.context && (state.context.reason || (state.context.errors && state.context.errors.length))) {
+    const why = (state.context.errors && state.context.errors.length)
+      ? state.context.errors.slice(0, 2).join(' / ')
+      : state.context.reason;
+    root.appendChild(section('Context from Teamwork Graph', el('p', { class: 'hd-line hd-context-note', text: why })));
   }
 
   if (note.missing.length) {
