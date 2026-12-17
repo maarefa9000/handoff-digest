@@ -2,7 +2,7 @@
 
 const { invoke } = require('@forge/bridge');
 const { buildNote } = require('../handoff');
-const { t, dirOf, STRINGS } = require('./i18n');
+const { t, dirOf, STRINGS, fieldLabel } = require('./i18n');
 
 const LANGS = [
   { code: 'en', label: 'English' },
@@ -102,7 +102,7 @@ function markdown(note, lang) {
   lines.push('');
   lines.push(`**${t(lang, 'next')}:** ${nextLine(note, lang)}`);
   if (note.missing.length) {
-    const fields = note.missing.map((f) => t(lang, 'fields.' + f)).join(', ');
+    const fields = note.missing.map((f) => fieldLabel(lang, f)).join(', ');
     lines.push('');
     lines.push(`**${t(lang, 'missing')}:** ${t(lang, 'missingLine', { fields })}`);
   }
@@ -208,7 +208,7 @@ function render() {
   }
 
   if (note.missing.length) {
-    const fields = note.missing.map((f) => t(lang, 'fields.' + f)).join(', ');
+    const fields = note.missing.map((f) => fieldLabel(lang, f)).join(', ');
     root.appendChild(section(t(lang, 'missing'), el('p', { class: 'hd-line hd-missing', text: t(lang, 'missingLine', { fields }) })));
   }
 

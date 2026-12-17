@@ -1,6 +1,20 @@
 'use strict';
 
 // Six languages, one note. Arabic and Urdu render right to left.
+
+// Field names used in the "not recorded" line. Kept here so the note never shows
+// a raw i18n key when a field is missing.
+const FIELD_LABELS = {
+  assignee: 'Assignee', description: 'Description', dueDate: 'Due date',
+  priority: 'Priority', storyPoints: 'Story points',
+};
+
+function fieldLabel(lang, key) {
+  const table = STRINGS[lang] || STRINGS.en;
+  const hit = table['fields.' + key] || STRINGS.en['fields.' + key];
+  return hit || FIELD_LABELS[key] || key;
+}
+
 const STRINGS = {
   en: {
     dir: 'ltr', title: 'Handoff note', where: 'Where it stands', owner: 'Who owns it',
@@ -167,4 +181,4 @@ function dirOf(lang) {
   return (STRINGS[lang] && STRINGS[lang].dir) || 'ltr';
 }
 
-module.exports = { STRINGS, t, dirOf };
+module.exports = { fieldLabel, STRINGS, t, dirOf };
